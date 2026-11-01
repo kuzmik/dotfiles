@@ -17,7 +17,7 @@ if (( $+commands[nvim] )); then
   alias vim='nvim'
 fi
 
-{{ if eq .osid "darwin" -}}
+{{ if eq .family "darwin" -}}
 alias bo='brew update && brew outdated'
 alias flushdns='sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'
 alias ls='gls --color=auto --hyperlink=auto'

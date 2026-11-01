@@ -3,7 +3,7 @@
 # Homebrew shellenv (cached). Must run before aliases/plugins that probe
 # $+commands[...] so Homebrew-installed tools are already on PATH.
 
-{{ if eq .osid "darwin" -}}
+{{ if eq .family "darwin" -}}
 if [[ -x /opt/homebrew/bin/brew ]]; then
   _brew_cache="${XDG_CACHE_HOME}/brew_shellenv.zsh"
   if [[ ! -f "$_brew_cache" || /opt/homebrew/bin/brew -nt "$_brew_cache" ]]; then

@@ -1,0 +1,21 @@
+{{- /*
+  Emits the sorted package names for one manager, one per line.
+  Call with: includeTemplate "packages" (dict "root" . "mgr" "apt")
+  Schema is documented at the top of .chezmoidata/packages.yml.
+*/ -}}
+{{- $root := .root -}}
+{{- $mgr := .mgr -}}
+{{- $out := list -}}
+{{- range $root.packages -}}
+{{-   $tags := list -}}
+{{-   if hasKey . "tags" }}{{ $tags = .tags }}{{ end -}}
+{{-   $skip := false -}}
+{{-   if and (has "dev" $tags) (not $root.devTools) }}{{ $skip = true }}{{ end -}}
+{{-   if and (has "work" $tags) (not $root.workMode) }}{{ $skip = true }}{{ end -}}
+{{-   if and (hasKey . "only") (not (has $mgr .only)) }}{{ $skip = true }}{{ end -}}
+{{-   if and (eq $mgr "aur") (not (hasKey . "only")) }}{{ $skip = true }}{{ end -}}
+{{-   $pkg := .name -}}
+{{-   if hasKey . $mgr }}{{ $pkg = get . $mgr }}{{ end -}}
+{{-   if and (not $skip) $pkg }}{{ $out = append $out $pkg }}{{ end -}}
+{{- end -}}
+{{- $out | sortAlpha | join "\n" -}}

@@ -2,39 +2,14 @@
 
 tap "1password/tap"
 
-brew "age"
-brew "atuin"
-brew "bat"
-brew "chezmoi"
-brew "coreutils" # installing posix utils because macos (bsd) ls and sed suck
-brew "curl"
-brew "duti"
-brew "fd"
-brew "fzf"
-brew "git"
-brew "git-delta"
-brew "git-lfs"
-brew "gnu-sed"
-brew "jq"
-brew "mas"
-brew "ripgrep"
-brew "sheldon"
-brew "starship"
-brew "tree"
-brew "watch"
-brew "wget"
-
+# formulae come from the shared manifest, see .chezmoidata/packages.yml
+{{ range includeTemplate "packages" (dict "root" . "mgr" "brew") | splitList "\n" -}}
+brew "{{ . }}"
+{{ end }}
 cask "1password-cli"
 
 {{ if .devTools -}}
-# development tooling, skipped when devTools is off
-brew "direnv"
-brew "git-delete-merged-branches"
-brew "mise"
-brew "neovim"
-brew "shellcheck"
-brew "shfmt"
-
+# development casks
 cask "claude-code"
 # cask "cursor"
 cask "orbstack"
@@ -51,18 +26,7 @@ cask "1password"
 {{- end }}
 
 {{ if .workMode -}}
-# Work specific stuff that I don't want to install on my personal macs
-
-brew "certigo"
-brew "k9s"
-brew "kubectx"
-brew "kubie"
-brew "libyaml"
-brew "semgrep"
-brew "shared-mime-info"
-brew "sipcalc"
-brew "tig"
-brew "yq"
+# Work specific casks and apps that I don't want to install on my personal macs (brews are tagged `work` in packages.yml)
 
 cask "raycast"
 

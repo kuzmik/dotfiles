@@ -20,15 +20,21 @@ Library/Application Support/Cursor
 .ssh/personal-config
 {{- end }}
 
-{{ if ne .chezmoi.os "darwin" -}}
+# platform scripts: only the current family's directory runs (linux/ is shared by debian and arch)
+{{ range list "darwin" "debian" "arch" -}}
+{{   if ne . $.family -}}
+.chezmoiscripts/{{ . }}/**
+{{   end -}}
+{{ end -}}
+
+{{ if ne .family "darwin" -}}
 # this is LINUX, so ignore darwin specific files
-.chezmoiscripts/darwin/**
 .config/zsh/rc.d/40-brew.zsh
 .config/{1Password,cmux,ghostty,homebrew,k9s,raycast,zed}
 .local/bin/{git-editor,mount-shm}.sh
 .local/bin/system-update
 Library
-{{- else if ne .chezmoi.os "linux" -}}
+{{- else }}
 # this is MACOS, so ignore linux specific files
 .chezmoiscripts/linux/**
 {{- end }}

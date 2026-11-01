@@ -1,44 +1,58 @@
-# declarative package list for linux hosts. macos is handled by homebrew and ~/.config/homebrew/Brewfile
+# one manifest for every platform. see .chezmoitemplates/packages for how it is filtered.
+#
+# each entry:
+#   name:  the package name, used by every manager unless overridden
+#   brew|apt|pacman|aur: override the name for that manager, or `false` to skip it
+#   only:  limit the entry to these managers (brew, apt, pacman, aur). aur entries must set this
+#   tags:  `dev` needs devTools, `work` needs workMode; untagged is installed everywhere
+#
+# casks, taps and mas apps do not fit here and stay in the Brewfile.
+# anything with no package at all (sheldon and atuin on debian) lives in .chezmoiexternal.toml.tmpl.
 
 packages:
-  # arch packages, including aur packages
-  arch:
-    - aur:
-      - name: op
-    - standard:
-      - name: age
-      - name: atuin
-      - name: bat
-      - name: btop
-      - name: curl
-      - name: direnv
-      - name: fd-find
-      - name: fzf
-      - name: git
-      - name: git-delta
-      - name: git-lfs
-      - name: jq
-      - name: neovim
-      - name: ripgrep
-      - name: shellcheck
-      - name: starship
-      - name: tree
-      - name: zsh
-  # debian packages
-  debian:
-    - name: age
-    - name: bat
-    - name: btop
-    - name: curl
-    - name: direnv
-    - name: fd-find
-    - name: fzf
-    - name: git
-    - name: git-delta
-    - name: git-lfs
-    - name: jq
-    - name: neovim
-    - name: ripgrep
-    - name: shellcheck
-    - name: tree
-    - name: zsh
+  - { name: age }
+  - { name: atuin, apt: false } # the deb is ancient, see .chezmoiexternal.toml.tmpl
+  - { name: bat }
+  - { name: btop, only: [apt, pacman] }
+  - { name: chezmoi, only: [brew] }
+  - { name: coreutils, only: [brew] } # posix utils because macos (bsd) ls and sed suck
+  - { name: curl }
+  - { name: duti, only: [brew] }
+  - { name: fd, apt: fd-find }
+  - { name: fzf }
+  - { name: git }
+  - { name: git-delta }
+  - { name: git-lfs }
+  - { name: gnu-sed, only: [brew] }
+  - { name: jq }
+  - { name: mas, only: [brew] }
+  - { name: ripgrep }
+  - { name: sheldon, only: [brew] } # no deb or pacman package, see .chezmoiexternal.toml.tmpl
+  - { name: starship, apt: false } # not in deb, installed by the debian prepare script
+  - { name: tree }
+  - { name: watch, only: [brew] }
+  - { name: wget, only: [brew] }
+  - { name: zsh, only: [apt, pacman] }
+
+  # 1password-cli comes from 1password's own apt repo (debian prepare script) or the aur
+  - { name: 1password-cli, only: [aur] }
+
+  # dev tooling, skipped when devTools is off
+  - { name: direnv, tags: [dev] }
+  - { name: git-delete-merged-branches, only: [brew], tags: [dev] }
+  - { name: mise, apt: false, tags: [dev] } # debian gets it from extrepo in the prepare script
+  - { name: neovim, tags: [dev] }
+  - { name: shellcheck, tags: [dev] }
+  - { name: shfmt, only: [brew], tags: [dev] }
+
+  # work only. brew only for now: not every one of these has a trustworthy apt/pacman package
+  - { name: certigo, only: [brew], tags: [work] }
+  - { name: k9s, only: [brew], tags: [work] }
+  - { name: kubectx, only: [brew], tags: [work] }
+  - { name: kubie, only: [brew], tags: [work] }
+  - { name: libyaml, only: [brew], tags: [work] }
+  - { name: semgrep, only: [brew], tags: [work] }
+  - { name: shared-mime-info, only: [brew], tags: [work] }
+  - { name: sipcalc, only: [brew], tags: [work] }
+  - { name: tig, only: [brew], tags: [work] }
+  - { name: yq, only: [brew], tags: [work] }

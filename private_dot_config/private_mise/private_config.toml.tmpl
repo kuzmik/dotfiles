@@ -19,7 +19,7 @@ ruby.compile                        = false
 python.compile                      = false
 
 [tools]
-{{- if eq .osid "darwin" }}
+{{- if eq .family "darwin" }}
 bun          = {
   version     = "latest",
   postinstall = "printf '#!/bin/sh\nexec bun \"$@\"\n' > ~/.local/bin/node && chmod +x ~/.local/bin/node && printf '#!/bin/sh\nexec bunx \"$@\"\n' > ~/.local/bin/npx && chmod +x ~/.local/bin/npx"
