@@ -64,3 +64,6 @@ fi
 pushd {{ .chezmoi.sourceDir }}
   git remote set-url origin git@github.com:kuzmik/dotfiles.git
 popd
+
+# install starship since it's not in deb apparently
+curl -sS https://starship.rs/install.sh | BIN_DIR=/home/user/.local/bin/ sh

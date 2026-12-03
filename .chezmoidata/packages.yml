@@ -40,6 +40,5 @@ packages:
     - name: neovim
     - name: ripgrep
     - name: shellcheck
-    - name: starship
     - name: tree
     - name: zsh
