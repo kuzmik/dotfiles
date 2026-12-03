@@ -34,7 +34,12 @@ fi
 # fzf key-bindings: Ctrl-T (insert files), Alt-C (cd into subdir), Ctrl-R.
 # Sourced BEFORE atuin on purpose so atuin re-binds Ctrl-R and wins it.
 if (( $+commands[fzf] )); then
-  eval "$(fzf --zsh)"
+  if fzf --zsh &>/dev/null; then
+    eval "$(fzf --zsh)"
+  elif [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+    # fzf < 0.48 has no --zsh (e.g. Debian's 0.44)
+    source /usr/share/doc/fzf/examples/key-bindings.zsh
+  fi
 fi
 
 # Use atuin to save shell history
