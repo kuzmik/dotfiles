@@ -4,16 +4,17 @@ AddressFamily inet
 
 Host *
   AddKeysToAgent yes
-  ForwardAgent yes
-  ServerAliveInterval 60
-  TCPKeepAlive yes
+  Ciphers ^chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
   ControlMaster auto
   ControlPath ~/.ssh/control/%h_%p_%r
   ControlPersist 10m
+  ForwardAgent yes
   {{ if eq .osid "darwin" -}}
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
   UseKeychain yes
   {{- end }}
+  ServerAliveInterval 60
+  TCPKeepAlive yes
 
 {{ if eq .osid "darwin" -}}
 Include ~/.orbstack/ssh/config
