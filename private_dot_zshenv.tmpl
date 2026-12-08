@@ -157,3 +157,7 @@ if [ -d "${XDG_DATA_HOME}/mise/installs/gcloud" ]; then
   . "${XDG_DATA_HOME}/mise/installs/gcloud/latest/path.zsh.inc"
 fi
 {{ end }}
+
+{{ if ne .family "darwin" -}}
+export TERM=xterm-256color
+{{- end }}
