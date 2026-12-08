@@ -5,7 +5,6 @@ min_version = "2026.6.0"
 
 [settings]
 auto_install                        = false
-always_keep_download                = false
 always_keep_install                 = false
 go_set_goroot                       = true
 idiomatic_version_file_enable_tools = ["ruby"]
@@ -19,7 +18,7 @@ ruby.compile                        = false
 python.compile                      = false
 
 [tools]
-{{- if eq .osid "darwin" }}
+{{- if eq .family "darwin" }}
 bun          = {
   version     = "latest",
   postinstall = "printf '#!/bin/sh\nexec bun \"$@\"\n' > ~/.local/bin/node && chmod +x ~/.local/bin/node && printf '#!/bin/sh\nexec bunx \"$@\"\n' > ~/.local/bin/npx && chmod +x ~/.local/bin/npx"

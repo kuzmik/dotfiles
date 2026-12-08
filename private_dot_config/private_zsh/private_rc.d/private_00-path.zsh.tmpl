@@ -6,4 +6,7 @@
 # /etc/zprofile's path_helper reorders PATH for login shells. typeset -U dedupes.
 
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH:/usr/local/bin"
+{{ if lookPath "go" -}}
+export PATH="$(go env GOPATH)/bin:$PATH"
+{{ end -}}
 typeset -U path PATH

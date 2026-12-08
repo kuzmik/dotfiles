@@ -23,6 +23,25 @@ edit:
     apply: true
 {{- end }}
 
+{{- /* collapse os + distro into one family; ubuntu and friends resolve via idLike */ -}}
+{{- $family := "" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $family = "darwin" -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   $ids := list .chezmoi.osRelease.id -}}
+{{-   if hasKey .chezmoi.osRelease "idLike" -}}
+{{-     $ids = concat $ids (splitList " " .chezmoi.osRelease.idLike) -}}
+{{-   end -}}
+{{-   if has "debian" $ids -}}
+{{-     $family = "debian" -}}
+{{-   else if has "arch" $ids -}}
+{{-     $family = "arch" -}}
+{{-   end -}}
+{{- end -}}
+{{- if not $family -}}
+{{-   fail (printf "unsupported platform: %s %s" .chezmoi.os (dig "osRelease" "id" "" .chezmoi | default "")) -}}
+{{- end }}
+
 git:
     autoAdd: true
     autoPush: false
@@ -31,6 +50,7 @@ data:
     fullName: {{ promptStringOnce . "fullName" "Full name" "Nick Kuzmik" | quote }}
     email: {{ promptStringOnce . "email" "Email address" "nick@kuzmik.org" | quote }}
     computerName: {{ promptStringOnce . "computerName" "Computer name" | quote }}
-    osid: {{ includeTemplate "osid" . }}
+    # darwin | debian (incl. ubuntu) | arch
+    family: {{ $family | quote }}
     workMode: {{ promptBoolOnce . "work" "Work mode enabled" false }}
     devTools: {{ promptBoolOnce . "devTools" "Install devtools" true }}

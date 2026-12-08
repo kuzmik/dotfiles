@@ -26,42 +26,48 @@ What it needs before it'll work:
 
 | Path | What |
 | --- | --- |
-| `.chezmoidata/packages.yml` | Debian package list; macOS lives in the Brewfile instead |
-| `.chezmoiscripts/darwin/` | Homebrew bootstrap, macOS defaults, TouchID sudo, Brewfile install |
-| `.chezmoiscripts/linux/` | Distro prep (1Password repo, extrepo + mise), apt install |
-| `.chezmoitemplates/` | Shared partials — `osid` |
+| `.chezmoidata/packages.yml` | One package manifest for every platform (brew, apt, pacman, aur), filtered by tags |
+| `.chezmoiscripts/{darwin,debian,arch}/` | Per-family bootstrap and package install. Only the current family's directory runs |
+| `.chezmoiscripts/linux/` | Linux-wide scripts shared by debian and arch (cleanup) |
+| `.chezmoiexternal.toml.tmpl` | Upstream binaries with no usable package on linux (sheldon, atuin on debian) |
+| `.chezmoitemplates/` | Shared partials: `packages` (manifest filter), `age-key-bootstrap.sh` |
 | `misc/` | Helper scripts and stashed configs (irssi, Raycast export), deliberately not laid down |
 | `~/.config/zsh/rc.d/` | Modular zsh config, sourced in numeric order |
 
-### `.osid`
+### Axes
 
-Nearly everything branches on `.osid`, which determines the OS and release ID to use for package management and other platform-specific logic. See `.chezmoitemplates/osid`.
+Three independent axes, set once in `.chezmoi.yaml.tmpl` (re-run `chezmoi init` after changing the template):
 
-OS/distros that `.osid` supports:
-- `darwin` for macOS
-- `linux-debian` for Debian (obviously)
-- `linux-arch` for Arch Linux (also obviously)
+- `.family`: `darwin`, `debian` (Ubuntu and anything else with `ID_LIKE=debian`) or `arch`. Unsupported distros fail at init.
+- `.workMode`: prompted once.
+- `.devTools`: prompted once.
+
+Branch on these, never on `.chezmoi.os` or the raw distro ID. Whole files go in `.chezmoiignore`, per-family scripts go in `.chezmoiscripts/<family>/`, and packages go in `packages.yml`. Inline `{{ if }}` blocks are for differences inside a file.
+
+To see how a profile renders without a machine for it:
+
+```sh
+chezmoi ignored --progress=false --override-data '{"family":"debian","workMode":true,"devTools":true}'
+chezmoi execute-template --override-data '{"family":"arch"}' < .chezmoiscripts/arch/run_onchange_after_01-install-packages.sh.tmpl
+```
 
 ## Packages
 
+Every package manager reads `.chezmoidata/packages.yml`. An entry is a name, optionally renamed or disabled per manager, restricted with `only`, and tagged `dev` (needs `devTools`) or `work` (needs `workMode`). The schema is documented at the top of the file and the filter is `.chezmoitemplates/packages`. Adding a cross-platform tool is one line.
+
+Install scripts template the rendered list into themselves, so any change to the list, or to `devTools`/`workMode`, re-fires their `run_onchange_`.
+
 ### macOS
 
-Driven by the Brewfile at `~/.config/homebrew/Brewfile`, installed via `brew bundle install`. The Brewfile is the source of truth — it's already a declarative manifest and it handles taps, `mas` IDs and cask options that a YAML schema would just have to reinvent, so macOS packages deliberately do **not** live in `packages.yml`.
+Formulae come from the manifest. The Brewfile at `~/.config/homebrew/Brewfile` keeps what doesn't fit it (taps, casks, `mas` apps) and is installed via `brew bundle install`. Note `brew bundle` only ever adds; run `brew bundle cleanup --file=~/.config/homebrew/Brewfile` by hand to prune anything no longer listed.
 
-The install script re-fires whenever the Brewfile changes, via a hash comment at the top. Note that `brew bundle` only ever adds; run `brew bundle cleanup --file=~/.config/homebrew/Brewfile` by hand to prune anything no longer listed.
+### Debian / Ubuntu
 
-### Debian
-
-Edit `packages.debian` in `.chezmoidata/packages.yml`, run `chezmoi apply`. The install script templates the whole list into one `apt install`, so adding a package changes the rendered script and the `run_onchange_` re-fires on its own.
-
-Two things skip apt and install directly to `~/.local/bin` instead:
-
-- Sheldon — no deb package exists
-- Atuin — the deb is ancient, so it uses the upstream installer with `ATUIN_INSTALL_DIR`
+`apt install` of the `apt` names. 1Password's apt repo and extrepo (for mise) are set up by the prepare script. Sheldon and atuin are fetched from their GitHub releases by `.chezmoiexternal.toml.tmpl`.
 
 ### Arch
 
-TBD I GUESS
+`pacman -S` of the `pacman` names, then `aur` entries through paru/yay (the script fails loudly if neither exists). Untested, I don't have an arch machine handy.
 
 ## Work mode
 

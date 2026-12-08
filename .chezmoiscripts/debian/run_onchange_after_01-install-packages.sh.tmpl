@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# packages come from .chezmoidata/packages.yml. templating the list into the script means
+# adding a package changes the rendered script, which re-fires this run_onchange_.
+sudo apt install -y {{ includeTemplate "packages" (dict "root" . "mgr" "apt") | splitList "\n" | join " " }}
+
+# sheldon and atuin are not installed here, see .chezmoiexternal.toml.tmpl

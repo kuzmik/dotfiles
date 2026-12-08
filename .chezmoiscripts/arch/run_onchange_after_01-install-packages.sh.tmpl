@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# packages come from .chezmoidata/packages.yml, see the debian script for why they are templated in.
+sudo pacman -S --needed --noconfirm {{ includeTemplate "packages" (dict "root" . "mgr" "pacman") | splitList "\n" | join " " }}
+
+aur_pkgs="{{ includeTemplate "packages" (dict "root" . "mgr" "aur") | splitList "\n" | join " " }}"
+if [ -n "$aur_pkgs" ]; then
+  if command -v paru >/dev/null 2>&1; then
+    paru -S --needed --noconfirm $aur_pkgs
+  elif command -v yay >/dev/null 2>&1; then
+    yay -S --needed --noconfirm $aur_pkgs
+  else
+    echo "=> no aur helper (paru/yay) found; install these by hand: $aur_pkgs" >&2
+    exit 1
+  fi
+fi

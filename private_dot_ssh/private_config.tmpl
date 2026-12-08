@@ -9,14 +9,14 @@ Host *
   ControlPath ~/.ssh/control/%h_%p_%r
   ControlPersist 10m
   ForwardAgent yes
-  {{ if eq .osid "darwin" -}}
+  {{ if eq .family "darwin" -}}
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
   UseKeychain yes
   {{- end }}
   ServerAliveInterval 60
   TCPKeepAlive yes
 
-{{ if eq .osid "darwin" -}}
+{{ if eq .family "darwin" -}}
 Include ~/.orbstack/ssh/config
 {{- end }}
 

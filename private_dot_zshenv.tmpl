@@ -41,6 +41,7 @@ export PRYRC="${XDG_CONFIG_HOME}/pry/config"
 export PYTHONSTARTUP="${XDG_CONFIG_HOME}/python/pythonrc"
 export REDISCLI_RCFILE="${XDG_CONFIG_HOME}/redis/redisclirc"
 export RIPGREP_CONFIG_PATH="${XDG_CONFIG_HOME}/ripgrep/config"
+export SERENA_HOME="${XDG_CONFIG_HOME}/serena"
 export TF_CLI_CONFIG_FILE="${XDG_CONFIG_HOME}/terraform/config.hcl"
 export WGETRC="${XDG_CONFIG_HOME}/wgetrc"
 
@@ -156,3 +157,7 @@ if [ -d "${XDG_DATA_HOME}/mise/installs/gcloud" ]; then
   . "${XDG_DATA_HOME}/mise/installs/gcloud/latest/path.zsh.inc"
 fi
 {{ end }}
+
+{{ if ne .family "darwin" -}}
+export TERM=xterm-256color
+{{- end }}

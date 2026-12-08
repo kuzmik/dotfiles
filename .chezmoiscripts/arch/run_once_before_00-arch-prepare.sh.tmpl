@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -Eeuox pipefail
+
+# an aur helper is needed for the aur packages in packages.yml. paru-bin does not build
+# on current arch, so yay/paru have to be compiled by hand; i dont have an arch machine
+# handy right now so this is still TBD.
+sudo pacman -Sy --needed --noconfirm git base-devel
+
+{{ template "age-key-bootstrap.sh" . }}

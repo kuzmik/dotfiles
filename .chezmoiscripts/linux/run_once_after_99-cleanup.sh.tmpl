@@ -7,8 +7,9 @@ if [ -f ~/bin/chezmoi ]; then
     rm -rf ~/bin/
 fi
 
-# debian/ubuntu only
+{{ if eq .family "debian" -}}
 sudo apt autoremove -y
 sudo apt autoclean
 sudo apt autopurge -y
+{{- end }}
 {{- end }}

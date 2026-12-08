@@ -65,7 +65,7 @@ k8s-list-resources() {
   done
 }
 
-{{ if eq .osid "darwin" }}
+{{ if eq .family "darwin" }}
 # macos date sucks, this simulates gnu date
 date() {
   if [ "$1" = "-I" ]; then
